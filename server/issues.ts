@@ -357,6 +357,7 @@ function apply(f: File, i: Issue, set: Partial<Issue>, by: string) {
     if (set.status === 'done') Object.assign(i, { done: true, doneAt: now });
     else delete i.done, delete i.doneAt;
   }
+  const previousRecipient = remindsWhom(i);
   if ('assignee' in set && (set.assignee ?? null) !== i.assignee) {
     i.assignee = set.assignee ?? null;
     log(i, by, i.assignee === 'agent' ? 'gave it to an agent' : i.assignee ? `gave it to ${personName(i.assignee)}` : 'took it off everyone');
@@ -377,7 +378,7 @@ function apply(f: File, i: Issue, set: Partial<Issue>, by: string) {
     if (v == null || (Array.isArray(v) && !v.length)) delete (i as Record<string, unknown>)[k];
     else (i as Record<string, unknown>)[k] = v;
   }
-  if (timing) i.fired = i.due ? pastFires(i.due, i.remind ?? [], now, issueZone(i)) : [];
+  if (timing || previousRecipient !== remindsWhom(i)) i.fired = i.due ? pastFires(i.due, i.remind ?? [], now, issueZone(i)) : [];
   i.updatedAt = now;
 }
 
